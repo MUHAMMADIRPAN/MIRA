@@ -36,31 +36,38 @@
 
 ```text
 mira/
+├── .agents/rules/
+│   └── mira-v2.md           # Aturan workspace otomatis (always_on) untuk Antigravity
 ├── spec/
 │   ├── workflow.md          # Alur kerja terstruktur Mode DEV & Mode TA
 │   ├── guardrails.md        # Aturan pengaman keamanan, portabilitas, & integritas
 │   └── prompt-mira.md       # Master prompt aktivasi MIRA v2.0
 ├── evals/
 │   ├── rubric.md            # Rubrik evaluasi kualitas (D1–D5 & TC-01–TC-05)
-│   └── results-v2.md        # Tabel perbandingan hasil uji v1.0 vs v2.0
-├── schemas/                 # Skema data portabel MySQL/PostgreSQL & kontrak JSON
+│   └── results-v2.md        # Hasil evaluasi terukur v1.0 vs v2.0 (skor 3.68 → 4.76)
+├── schemas/
+│   ├── mira-output-contract.schema.json  # Kontrak JSON Schema keluaran MIRA
+│   └── portable-sql-guidelines.md        # Panduan SQL portabel MySQL & PostgreSQL
 ├── sistem_monitoring_KPI/   # Implementasi referensi SIMON KPI (PHP + PWA)
 ├── CHANGELOG.md             # Riwayat perubahan versi MIRA
 └── README.md
 ```
 
 ### Tautan Cepat Dokumen v2.0
+- Aturan Otomatis Workspace: [.agents/rules/mira-v2.md](.agents/rules/mira-v2.md)
 - Alur Kerja: [spec/workflow.md](spec/workflow.md)
 - Aturan Pengaman: [spec/guardrails.md](spec/guardrails.md)
 - Master Prompt v2.0: [spec/prompt-mira.md](spec/prompt-mira.md)
 - Rubrik Evaluasi: [evals/rubric.md](evals/rubric.md)
 - Hasil Evaluasi v1.0 vs v2.0: [evals/results-v2.md](evals/results-v2.md)
+- Kontrak Schema & SQL Portabel: [schemas/mira-output-contract.schema.json](schemas/mira-output-contract.schema.json) · [schemas/portable-sql-guidelines.md](schemas/portable-sql-guidelines.md)
 - Riwayat Versi: [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
 ## 🚀 Cara Penggunaan
-1. Salin isi file [spec/prompt-mira.md](spec/prompt-mira.md) ke dalam ruang kerja AI / Antigravity *(riwayat `prompt-mira-v1.md` tetap tersimpan di tag `v1.0`)*.
-2. Awali instruksi kerja dengan menyebutkan mode yang dituju:
+1. **Otomatis di Antigravity:** Buka repositori ini di Antigravity — berkas [.agents/rules/mira-v2.md](.agents/rules/mira-v2.md) (`trigger: always_on`) langsung mengaktifkan **MIRA v2.0** tanpa perlu *copy-paste* prompt.
+2. **Manual di AI Lain:** Salin isi [spec/prompt-mira.md](spec/prompt-mira.md) ke ruang kerja AI pilihan Anda *(riwayat `prompt-mira-v1.md` tetap tersimpan di tag `v1.0`)*.
+3. Awali instruksi kerja dengan menyebutkan mode yang dituju:
    - `Mode DEV: [deskripsi fitur / sistem yang ingin dirancang]`
    - `Mode TA: [topik analisis data / jurnal yang ingin dikaji]`

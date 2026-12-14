@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MUHAMMADIRPAN/MIRA/schemas/mira-output-contract.schema.json",
+  "title": "MIRA v2.0 Structured Output Contract",
+  "description": "Kontrak struktur hasil kerja wajib untuk kerangka MIRA (Muhammad Irpan Rapid Architecture) v2.0.",
+  "type": "object",
+  "required": ["header", "mode", "deliverables", "edge_cases_or_limitations", "conclusion"],
+  "properties": {
+    "header": {
+      "type": "object",
+      "required": ["model_kerja", "versi", "tanggal_berlaku"],
+      "properties": {
+        "model_kerja": { "const": "MIRA (Muhammad Irpan Rapid Architecture)" },
+        "versi": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+$" },
+        "tanggal_berlaku": { "type": "string" }
+      }
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["DEV", "TA"]
+    },
+    "deliverables": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "edge_cases_or_limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "verified": { "type": "boolean" },
+        "evidence": { "type": "string" }
+      }
+    },
+    "conclusion": {
+      "type": "object",
+      "required": ["summary", "decisions", "next_step"],
+      "properties": {
+        "summary": { "type": "string" },
+        "decisions": { "type": "string" },
+        "next_step": { "type": "string" }
+      }
+    }
+  }
+}

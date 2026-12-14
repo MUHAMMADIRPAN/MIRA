@@ -9,7 +9,9 @@ Semua perubahan penting pada kerangka kerja **MIRA** dicatat pada berkas ini.
 - `spec/guardrails.md`: Aturan pengaman kualitas, keamanan kode, portabilitas DBMS, dan integritas akademik.
 - `spec/prompt-mira.md`: Master prompt aktivasi MIRA v2.0 yang terhubung dengan `workflow.md` dan `guardrails.md`.
 - `evals/rubric.md`: Rubrik penilaian kualitas (D1–D5) dan 5 kasus uji standar (`TC-01` s.d. `TC-05`).
-- `evals/results-v2.md`: Kerangka tabel perbandingan hasil uji `v1.0` vs `v2.0`.
+- `evals/results-v2.md`: Hasil evaluasi perbandingan `TC-01` s.d. `TC-05` antara `v1.0` (3.68) vs `v2.0` (4.76).
+- `schemas/mira-output-contract.schema.json` & `schemas/portable-sql-guidelines.md`: Kontrak JSON Schema output MIRA dan panduan portabilitas SQL MySQL/PostgreSQL.
+- `.agents/rules/mira-v2.md`: Aturan workspace permanen (`trigger: always_on`) agar MIRA v2.0 aktif otomatis di setiap sesi baru.
 
 ### Diubah
 - `README.md`: Diperbarui memuat struktur folder v2.0 dan tautan langsung ke seluruh dokumen `spec/` dan `evals/`.

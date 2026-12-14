@@ -1,0 +1,15 @@
+{
+  "appId": "ac.id.unsulbar.simonkpi",
+  "appName": "SIMON KPI",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#1b2a52"
+    }
+  }
+}

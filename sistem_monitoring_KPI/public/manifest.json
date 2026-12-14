@@ -1,0 +1,19 @@
+{
+  "name": "SIMON KPI — Sistem Monitoring Kuliah Praktik Industri",
+  "short_name": "SIMON KPI",
+  "description": "Aplikasi Monitoring KPI Prodi Sistem Informasi Fakultas Teknik UNSULBAR berbasis Web & PWA.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#1b2a52",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

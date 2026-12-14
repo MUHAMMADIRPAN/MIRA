@@ -1,0 +1,424 @@
+/* ==========================================================================
+   SIMON KPI — Motion & Interaction System (motion.css)
+   Atur kecepatan animasi, jarak geser, dan easing secara terpusat di bawah:
+   ========================================================================== */
+:root {
+  /* Kecepatan & Easing Animasi */
+  --motion-fast: 180ms;
+  --motion-base: 340ms;
+  --motion-slow: 620ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Jarak Geser & Reveal */
+  --reveal-distance: 22px;
+  --stagger-step: 75ms;
+  --slider-gap: 16px;
+
+  /* Kecepatan Infinite Marquee */
+  --marquee-duration: 28s;
+}
+
+/* Pastikan tidak ada horizontal scrollbar global tanpa mematahkan position: sticky */
+html, body {
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   1. Sticky Translucent Glass Topbar (Aktif saat Scroll)
+   ========================================================================== */
+.topbar {
+  transition: background-color var(--motion-base) var(--motion-ease),
+              border-color var(--motion-base) var(--motion-ease),
+              box-shadow var(--motion-base) var(--motion-ease);
+}
+
+.topbar.is-scrolled {
+  background: var(--glass-bg-scrolled);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom-color: var(--glass-border);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.16);
+}
+
+/* ==========================================================================
+   2. Asymmetric Bento Grid (Desktop Asimetris -> Tablet/Mobile 1-2 Kolom)
+   ========================================================================== */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.bento-span-7 { grid-column: span 7; }
+.bento-span-5 { grid-column: span 5; }
+.bento-span-6 { grid-column: span 6; }
+.bento-span-4 { grid-column: span 4; }
+.bento-span-8 { grid-column: span 8; }
+.bento-span-3 { grid-column: span 3; }
+.bento-span-12 { grid-column: span 12; }
+
+@media (max-width: 1024px) {
+  .bento-span-7, .bento-span-5, .bento-span-8, .bento-span-4 { grid-column: span 6; }
+  .bento-span-3 { grid-column: span 6; }
+}
+
+@media (max-width: 680px) {
+  .bento-grid { gap: 12px; }
+  .bento-span-7, .bento-span-5, .bento-span-6,
+  .bento-span-4, .bento-span-8, .bento-span-3 { grid-column: span 12; }
+}
+
+/* ==========================================================================
+   3. Hero Staggered Reveal & Parallax Layers (GPU Compositor Only)
+   ========================================================================== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.hero-orb-1 {
+  width: 280px;
+  height: 280px;
+  top: -110px;
+  right: -60px;
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.34), transparent 70%);
+}
+
+.hero-orb-2 {
+  width: 220px;
+  height: 220px;
+  bottom: -95px;
+  left: 34%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.24), transparent 72%);
+}
+
+.hero > :not(.hero-orb) {
+  position: relative;
+  z-index: 1;
+}
+
+[data-stagger] {
+  animation: simonStaggerIn var(--motion-slow) var(--motion-ease) both;
+  animation-delay: calc(var(--stagger-i, 0) * var(--stagger-step));
+}
+
+@keyframes simonStaggerIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   4. Scroll-Triggered Reveal (Graceful Fallback: Visible Tanpa JS)
+   ========================================================================== */
+.js-motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-distance), 0);
+  transition: opacity var(--motion-slow) var(--motion-ease),
+              transform var(--motion-slow) var(--motion-ease);
+  will-change: opacity, transform;
+}
+
+.js-motion-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* ==========================================================================
+   5. Horizontal Sliding Track (Scroll-Snap + Drag + Arrows + Progress)
+   ========================================================================== */
+.slider-shell {
+  position: relative;
+  margin-bottom: 22px;
+}
+
+.slider-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.slider-header h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.slider-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slider-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 800;
+  transition: transform var(--motion-fast) var(--motion-ease),
+              border-color var(--motion-fast) ease,
+              background-color var(--motion-fast) ease,
+              opacity var(--motion-fast) ease;
+}
+
+.slider-btn:hover:not(:disabled) {
+  border-color: var(--teal);
+  color: var(--teal);
+  transform: translate3d(0, -1px, 0);
+}
+
+.slider-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.slider-track {
+  display: flex;
+  gap: var(--slider-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 4px 2px 10px;
+  cursor: grab;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.slider-track::-webkit-scrollbar {
+  display: none;
+}
+
+.slider-track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.slide-card {
+  flex: 0 0 min(300px, 82vw);
+  scroll-snap-align: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform var(--motion-base) var(--motion-ease),
+              border-color var(--motion-fast) ease,
+              box-shadow var(--motion-base) var(--motion-ease);
+}
+
+.slide-card:hover {
+  transform: translate3d(0, -4px, 0);
+  border-color: rgba(15, 118, 110, 0.42);
+  box-shadow: var(--shadow-hover);
+}
+
+.slider-progress {
+  height: 4px;
+  width: 100%;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.slider-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--navy), var(--teal-light));
+  transform-origin: left center;
+  transform: scaleX(0.25);
+  transition: transform 140ms ease-out;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   6. Infinite Marquee Strip (Edge Fade + Pause on Hover / Keyboard Focus)
+   ========================================================================== */
+.marquee-wrap {
+  width: 100%;
+  max-width: 780px;
+  overflow: hidden;
+  position: relative;
+  margin-top: 18px;
+  padding: 6px 0;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  animation: simonMarquee var(--marquee-duration) linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .marquee-track,
+.marquee-wrap:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.14);
+}
+
+.marquee-pill:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+@keyframes simonMarquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ==========================================================================
+   7. Sliding Active Indicator (Tabs & Filter Pills)
+   ========================================================================== */
+.sliding-tabs {
+  position: relative;
+  isolation: isolate;
+}
+
+.sliding-indicator {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  width: 100px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.14);
+  pointer-events: none;
+  z-index: 0;
+  transform-origin: left center;
+  transition: transform var(--motion-base) var(--motion-ease),
+              opacity var(--motion-fast) ease;
+  will-change: transform;
+}
+
+.sliding-tabs--pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sliding-tabs--pills::-webkit-scrollbar { display: none; }
+
+.sliding-tabs--pills .sliding-indicator {
+  background: var(--navy);
+  border-radius: 8px;
+}
+
+.sliding-tabs > button {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.sliding-tabs--pills > button.is-active {
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   8. Tactile Micro-Interactions (Icons, Buttons, Cards)
+   ========================================================================== */
+.btn .btn-arrow {
+  display: inline-block;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.btn:hover .btn-arrow {
+  transform: translate3d(3px, 0, 0);
+}
+
+.card, .stat-card, .list-item {
+  transition: transform var(--motion-base) var(--motion-ease),
+              border-color var(--motion-fast) ease,
+              box-shadow var(--motion-base) var(--motion-ease);
+}
+
+.list-item:hover {
+  border-color: rgba(15, 118, 110, 0.35);
+}
+
+/* ==========================================================================
+   9. Accessibility: Reduced Motion Neutralization
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js-motion-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .hero-orb {
+    transform: none !important;
+  }
+}

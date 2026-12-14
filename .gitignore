@@ -3,3 +3,10 @@
 
 # Ada Library Information
 *.ali
+
+# Environment & Local Runtime Database (MIRA / SIMON KPI)
+.env
+sistem_monitoring_KPI/.env
+sistem_monitoring_KPI/storage/database/*.sqlite
+sistem_monitoring_KPI/storage/uploads/*
+!sistem_monitoring_KPI/storage/uploads/.gitkeep

@@ -14,7 +14,15 @@ final class Seeder
             return;
         }
 
-        $pass = password_hash('simon123', PASSWORD_DEFAULT);
+        $config = require dirname(__DIR__, 2) . '/config/app.php';
+        $seedPassword = (string) ($_ENV['SEED_DEFAULT_PASSWORD'] ?? getenv('SEED_DEFAULT_PASSWORD') ?: '');
+        if ($seedPassword === '') {
+            // Local demo fallback only; production deployments must define SEED_DEFAULT_PASSWORD or skip seeding
+            $seedPassword = ($config['app_env'] ?? 'production') === 'production'
+                ? bin2hex(random_bytes(12))
+                : 'simon123';
+        }
+        $pass = password_hash($seedPassword, PASSWORD_DEFAULT);
 
         // 1. Study Program
         $pdo->exec("INSERT INTO study_programs (code, name) VALUES ('SI', 'Sistem Informasi — Fakultas Teknik UNSULBAR')");
@@ -78,10 +86,10 @@ final class Seeder
 
         // 9. Academic Supervision
         $pdo->exec("INSERT INTO academic_supervisions (placement_id, lecturer_id, supervision_date, type, topic, result, recommendation, follow_up) VALUES
-            (1, 1, '2026-12-12', 'daring', 'Review Bab III & Arsitektur Sistem Monitoring', 'Alur bisnis sesuai FC-1 s.d. FC-5; struktur database portabel.', 'Lengkapi pengujian edge case RBAC dan sinkronisasi offline.', 'Demo modul terintegrasi pada bimbingan berikutnya.')");
+            (1, 1, '2026-12-12', 'daring', 'Review Bab III & Arsitektur Sistem Monitoring', 'Alur proses bisnis dan struktur basis data telah sesuai rancangan.', 'Lengkapi pengujian edge case RBAC dan sinkronisasi offline.', 'Demo modul terintegrasi pada bimbingan berikutnya.')");
 
         // 10. WhatsApp Notification Log
         $pdo->exec("INSERT INTO notification_logs (user_id, channel, event_type, idempotency_key, payload, delivery_status) VALUES
-            (5, 'whatsapp', 'journal_revision', 'seed_rev_2', 'Halo Muhammad Irpan, jurnal KPI tanggal 2026-12-11 memerlukan revisi dari Dosen PA. Catatan: Tambahkan rincian pengujian validasi input.', 'logged_mock')");
+            (5, 'whatsapp', 'journal_revision', 'seed_rev_2', 'Yth. Muhammad Irpan, jurnal KPI tanggal 2026-12-11 memerlukan perbaikan dari Dosen Pembimbing Akademik. Catatan: Tambahkan rincian pengujian validasi input.', 'logged_mock')");
     }
 }

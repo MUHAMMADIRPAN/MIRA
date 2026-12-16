@@ -6,6 +6,11 @@ declare(strict_types=1);
  * Jalankan harian via Task Scheduler / Cron: php cron/reminder_journal.php
  */
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 require_once dirname(__DIR__) . '/app/Core/Database.php';
 require_once dirname(__DIR__) . '/app/Services/WhatsAppService.php';
 

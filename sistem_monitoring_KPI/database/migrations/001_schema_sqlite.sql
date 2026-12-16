@@ -152,3 +152,20 @@ CREATE TABLE IF NOT EXISTS notification_logs (
     delivery_status VARCHAR(30) NOT NULL DEFAULT 'queued',
     sent_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS auth_rate_limits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    throttle_key VARCHAR(128) NOT NULL,
+    attempted_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_auth_rate_key_time ON auth_rate_limits (throttle_key, attempted_at);
+
+CREATE TABLE IF NOT EXISTS security_audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+    event_code VARCHAR(60) NOT NULL,
+    ip_address VARCHAR(64) NOT NULL,
+    user_agent VARCHAR(255) NULL,
+    context_note VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

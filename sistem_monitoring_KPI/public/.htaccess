@@ -1,0 +1,9 @@
+# Prevent directory listing and block hidden files
+Options -Indexes
+ServerSignature Off
+
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

@@ -1,17 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MUHAMMADIRPAN/MIRA/schemas/mira-output-contract.schema.json",
-  "title": "MIRA v2.0 Structured Output Contract",
-  "description": "Kontrak struktur hasil kerja wajib untuk kerangka MIRA (Muhammad Irpan Rapid Architecture) v2.0.",
+  "title": "MIRA v3.0 Structured Output Contract",
+  "description": "Kontrak struktur hasil kerja wajib untuk kerangka MIRA (Muhammad Irpan Rapid Architecture) v3.0 dengan dukungan Gemini 4 & Antigravity 2.0.",
   "type": "object",
-  "required": ["header", "mode", "deliverables", "edge_cases_or_limitations", "conclusion"],
+  "required": ["header", "mode", "deliverables", "edge_cases_or_limitations", "verification", "conclusion"],
   "properties": {
     "header": {
       "type": "object",
       "required": ["model_kerja", "versi", "tanggal_berlaku"],
       "properties": {
         "model_kerja": { "const": "MIRA (Muhammad Irpan Rapid Architecture)" },
-        "versi": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+$" },
+        "versi": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+(\\.[0-9]+)?$" },
         "tanggal_berlaku": { "type": "string" }
       }
     },
@@ -28,8 +28,38 @@
       "type": "array",
       "items": { "type": "string" }
     },
+    "ai_and_environment": {
+      "type": "object",
+      "description": "Metadata opsional saat tugas melibatkan API Gemini 4 atau orkestrasi subagen Antigravity 2.0.",
+      "properties": {
+        "gemini_models_used": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "api_surface": {
+          "type": "string",
+          "enum": ["interactions_v1", "decisions_v1beta", "agents_v1beta", "live_v1beta", "none"]
+        },
+        "antigravity_features": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "ui_motion_compliance": {
+      "type": "object",
+      "description": "Checklist kepatuhan UI/UX modern (acuan SIMON KPI) pada Mode DEV.",
+      "properties": {
+        "wcag_aa_tokens": { "type": "boolean" },
+        "gpu_only_animations": { "type": "boolean" },
+        "prefers_reduced_motion": { "type": "boolean" },
+        "no_horizontal_overflow": { "type": "boolean" },
+        "offline_pwa_resilient": { "type": "boolean" }
+      }
+    },
     "verification": {
       "type": "object",
+      "required": ["verified", "evidence"],
       "properties": {
         "verified": { "type": "boolean" },
         "evidence": { "type": "string" }

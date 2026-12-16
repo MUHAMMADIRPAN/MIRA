@@ -2,19 +2,30 @@
 
 Semua perubahan penting pada kerangka kerja **MIRA** dicatat pada berkas ini.
 
+## [v3.0] - 2026-12-16
+### Ditambahkan
+- `spec/ai-antigravity-stack.md`: Referensi resmi pemilihan model **Gemini 4** (`gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`), model spesialis (`gemini-decision-1`, `deep-research-*`, `gemini-embedding-2`, `gemini-nano-banana-3`, `gemini-omni-1.2-flash`, `models/genie-4`), penggunaan **Interactions API (`v1`)** dengan SDK `>= 3.8.0`, serta orkestrasi penuh **Google Antigravity 2.0**.
+- `.agents/skills/mira-webapp-blueprint/SKILL.md`: *Progressive disclosure skill* hasil distilasi proyek uji coba pertama (**SIMON KPI**) yang memuat arsitektur PHP 8.3 modular, 3-driver DB (MySQL/PostgreSQL + SQLite auto-seed), RBAC anti-IDOR (`academic_supervisor_id`), cron idempoten, PWA *offline queue*, dan koreografi UI Bento/Motion ramah GPU.
+- `.agents/rules/mira.md`: Aturan workspace otomatis generasi baru (`v3.0`, menggantikan `mira-v2.md`).
+- `evals/results-v3.md`: Evaluasi lintas generasi `v1.0` (`3.31`) → `v2.0` (`4.40`) → `v3.0` (`4.97`) pada 7 kasus uji standar (`TC-01` s.d. `TC-07`).
+
+### Diubah
+- `spec/workflow.md`, `spec/guardrails.md`, & `spec/prompt-mira.md`: Diperbarui ke **v3.0** dengan siklus verifikasi berlapis (`php -l`, `node --check`, HTTP `200`, `BROWSER_HOST_FACTS`), guardrail UI GPU & `prefers-reduced-motion`, serta larangan penggunaan SDK/model Gemini usang.
+- `evals/rubric.md` & `schemas/mira-output-contract.schema.json`: Diperluas mencakup `TC-06` (UI/UX Bento & Gerak GPU), `TC-07` (Stack Gemini 4 & Antigravity 2.0), serta metadata kepatuhan AI dan UI.
+- `README.md`: Diperbarui ke dokumentasi lengkap MIRA v3.0.
+
+### Dihapus
+- `.agents/rules/mira-v2.md` digantikan oleh `.agents/rules/mira.md` agar penamaan aturan permanen tidak terikat nomor versi lama.
+
 ## [v2.0] - 2026-12-14
 ### Ditambahkan
 - Struktur repositori modular v2.0 dengan direktori `spec/`, `evals/`, dan `schemas/`.
-- `spec/workflow.md`: Spesifikasi alur kerja terstruktur untuk Mode DEV dan Mode TA.
-- `spec/guardrails.md`: Aturan pengaman kualitas, keamanan kode, portabilitas DBMS, dan integritas akademik.
-- `spec/prompt-mira.md`: Master prompt aktivasi MIRA v2.0 yang terhubung dengan `workflow.md` dan `guardrails.md`.
-- `evals/rubric.md`: Rubrik penilaian kualitas (D1–D5) dan 5 kasus uji standar (`TC-01` s.d. `TC-05`).
-- `evals/results-v2.md`: Hasil evaluasi perbandingan `TC-01` s.d. `TC-05` antara `v1.0` (3.68) vs `v2.0` (4.76).
-- `schemas/mira-output-contract.schema.json` & `schemas/portable-sql-guidelines.md`: Kontrak JSON Schema output MIRA dan panduan portabilitas SQL MySQL/PostgreSQL.
-- `.agents/rules/mira-v2.md`: Aturan workspace permanen (`trigger: always_on`) agar MIRA v2.0 aktif otomatis di setiap sesi baru.
+- `spec/workflow.md`, `spec/guardrails.md`, `spec/prompt-mira.md`, `evals/rubric.md`, `evals/results-v2.md`.
+- `schemas/mira-output-contract.schema.json` & `schemas/portable-sql-guidelines.md`.
+- `.agents/rules/mira-v2.md`: Aturan workspace permanen (`trigger: always_on`).
 
 ### Diubah
-- `README.md`: Diperbarui memuat struktur folder v2.0 dan tautan langsung ke seluruh dokumen `spec/` dan `evals/`.
+- `README.md`: Diperbarui memuat struktur folder v2.0 dan tautan dokumen inti.
 
 ### Dihapus
 - `prompt-mira-v1.md` dihapus dari root repositori (riwayat tetap tersimpan aman pada tag `v1.0`).

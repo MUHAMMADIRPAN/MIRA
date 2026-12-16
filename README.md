@@ -59,7 +59,7 @@ mira/
 - Spesifikasi Inti & Stack AI: [spec/workflow.md](spec/workflow.md) · [spec/guardrails.md](spec/guardrails.md) · [spec/ai-antigravity-stack.md](spec/ai-antigravity-stack.md) · [spec/prompt-mira.md](spec/prompt-mira.md)
 - Evaluasi & Rubrik: [evals/rubric.md](evals/rubric.md) · [evals/results-v3.md](evals/results-v3.md) · [evals/results-v2.md](evals/results-v2.md)
 - Skema & Panduan SQL: [schemas/mira-output-contract.schema.json](schemas/mira-output-contract.schema.json) · [schemas/portable-sql-guidelines.md](schemas/portable-sql-guidelines.md)
-- Proyek Referensi SIMON KPI & Riwayat: [sistem_monitoring_KPI/](sistem_monitoring_KPI/) · [CHANGELOG.md](CHANGELOG.md)
+- Proyek Referensi SIMON KPI & Pelacak Tugas: [sistem_monitoring_KPI/](sistem_monitoring_KPI/) · [ROADMAP_DAN_TRACKER.md](sistem_monitoring_KPI/ROADMAP_DAN_TRACKER.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ---
 

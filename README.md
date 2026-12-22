@@ -40,6 +40,7 @@ mira/
 ├── spec/
 │   ├── workflow.md                           # Siklus kerja Mode DEV, Mode TA, & orkestrasi AGY 2.0
 │   ├── guardrails.md                         # Pengaman keamanan, SQL, UI GPU, Gemini 4, & akademik
+│   ├── ui-interactions.md                    # Standar 10 pola interaksi UI/UX adaptif & anti-slop
 │   ├── ai-antigravity-stack.md               # Peta model Gemini 4, Interactions/Decisions API, & AGY 2.0
 │   └── prompt-mira.md                        # Master prompt portabel MIRA v3.0
 ├── evals/
@@ -56,7 +57,7 @@ mira/
 
 ### Tautan Cepat Dokumen v3.0
 - Aturan Otomatis & Skill Blueprint: [.agents/rules/mira.md](.agents/rules/mira.md) · [.agents/skills/mira-webapp-blueprint/SKILL.md](.agents/skills/mira-webapp-blueprint/SKILL.md)
-- Spesifikasi Inti & Stack AI: [spec/workflow.md](spec/workflow.md) · [spec/guardrails.md](spec/guardrails.md) · [spec/ai-antigravity-stack.md](spec/ai-antigravity-stack.md) · [spec/prompt-mira.md](spec/prompt-mira.md)
+- Spesifikasi Inti, UI, & Stack AI: [spec/workflow.md](spec/workflow.md) · [spec/guardrails.md](spec/guardrails.md) · [spec/ui-interactions.md](spec/ui-interactions.md) · [spec/ai-antigravity-stack.md](spec/ai-antigravity-stack.md) · [spec/prompt-mira.md](spec/prompt-mira.md)
 - Evaluasi & Rubrik: [evals/rubric.md](evals/rubric.md) · [evals/results-v3.md](evals/results-v3.md) · [evals/results-v2.md](evals/results-v2.md)
 - Skema & Panduan SQL: [schemas/mira-output-contract.schema.json](schemas/mira-output-contract.schema.json) · [schemas/portable-sql-guidelines.md](schemas/portable-sql-guidelines.md)
 - Proyek Referensi SIMON KPI & Pelacak Tugas: [sistem_monitoring_KPI/](sistem_monitoring_KPI/) · [ROADMAP_DAN_TRACKER.md](sistem_monitoring_KPI/ROADMAP_DAN_TRACKER.md) · [CHANGELOG.md](CHANGELOG.md)

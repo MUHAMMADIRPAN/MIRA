@@ -2,6 +2,14 @@
 
 Semua perubahan penting pada kerangka kerja **MIRA** dicatat pada berkas ini.
 
+## [v3.1] - 2026-12-22
+### Ditambahkan
+- `spec/ui-interactions.md`: Spesifikasi standar 10 pola interaksi UI/UX adaptif MIRA (*sticky header*, *dropdown menu* aksesibel, *smooth scrolling*, *back to top*, *hover feedback*, *scroll reveal*, serta efek ekspresif desktop *magnetic button*, *spotlight card*, *tilt card*, dan *custom cursor*) dengan prinsip *anti-slop*, ramah GPU (`transform`, `opacity`), kontras WCAG AA, dan kepatuhan `prefers-reduced-motion: reduce`.
+
+### Diubah
+- `spec/prompt-mira.md`: Menambahkan rujukan eksplisit ke `spec/ui-interactions.md` untuk tugas pembuatan UI/frontend.
+- `README.md`: Menambahkan `spec/ui-interactions.md` pada diagram struktur repositori dan daftar tautan cepat spesifikasi.
+
 ## [v3.0] - 2026-12-16
 ### Ditambahkan
 - `spec/ai-antigravity-stack.md`: Referensi resmi pemilihan model **Gemini 4** (`gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`), model spesialis (`gemini-decision-1`, `deep-research-*`, `gemini-embedding-2`, `gemini-nano-banana-3`, `gemini-omni-1.2-flash`, `models/genie-4`), penggunaan **Interactions API (`v1`)** dengan SDK `>= 3.8.0`, serta orkestrasi penuh **Google Antigravity 2.0**.

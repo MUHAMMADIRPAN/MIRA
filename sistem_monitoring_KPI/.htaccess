@@ -1,9 +1,0 @@
-# Protect non-public directories if web root is misconfigured
-Options -Indexes
-ServerSignature Off
-
-<FilesMatch "(^\.|\.(sql|sqlite|db|log|md|json|lock|env))$">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-</FilesMatch>

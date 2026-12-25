@@ -1,48 +1,48 @@
-# MIRA v3.0 — Referensi Stack AI Gemini 4 & Antigravity 2.0 (`spec/ai-antigravity-stack.md`)
+# MIRA v4.0 — Referensi Stack AI Gemini Terbaru & Antigravity 2.0 (`spec/ai-antigravity-stack.md`)
 
 **Model Kerja:** MIRA (Muhammad Irpan Rapid Architecture)  
-**Versi:** v3.0  
-**Tanggal Pembaruan:** 16 Desember 2026
+**Versi:** v4.0  
+**Tanggal Pembaruan:** 26 Desember 2026
 
-Dokumen ini menjadi acuan pemilihan model **Gemini 4**, API/SDK resmi, serta fitur orkestrasi **Google Antigravity 2.0** di dalam kerangka kerja MIRA.
+Acuan resmi pemilihan model **Google Gemini**, permukaan API (`v1` & `v1beta`), pola integrasi PHP/Laravel/WebRTC, serta fitur orkestrasi **Google Antigravity 2.0** di bawah kerangka kerja MIRA.
 
 ---
 
-## 1. Peta Pemilihan Model Gemini Terbaru
+## 1. Peta Pemilihan Model Gemini Terbaru (Desember 2026)
 
-| Kebutuhan di MIRA (`DEV` / `TA`) | Model Resmi yang Digunakan | Catatan Teknis |
+| Kebutuhan di MIRA (`DEV` / `TA`) | Model Resmi Utama | API Surface & Catatan Teknis |
 | :--- | :--- | :--- |
-| Penalaran arsitektur kompleks, audit keamanan RBAC/SQL, sintesis pembuktian ilmiah | `gemini-4-carbon` | Konteks 1M token, penalaran frontier terkuat |
-| Eksekusi *coding* & analisis *end-to-end* cepat tingkat frontier | `gemini-4-neon` | Konteks 1M token, kecepatan penyelesaian tinggi |
-| Tugas agen harian, ekstraksi multimodal, asisten aplikasi web | `gemini-4-hydrogen` | Konteks 1M token, seimbang & pengganti default model lawas |
-| Pemrosesan batch berkecepatan tinggi & hemat biaya | `gemini-3.5-flash-lite` | Konteks 1M token, *high-throughput* |
-| Penilaian rubrik terkalibrasi (`yes/no`, pilihan, skor 1–5) | `gemini-decision-1` | Gunakan `decisions.create` (`v1beta`), bukan sekadar prompt biasa |
-| Penelusuran literatur ilmiah mendalam & pemetaan *research gap* (Mode TA) | `deep-research-preview-04-2026` / `deep-research-max-preview-04-2026` | Managed Agent (`v1beta`, `background=True`) |
-| Pencarian semantik & RAG multimodal (teks, PDF jurnal, gambar, audio) | `gemini-embedding-2` | `models.embed_content` lintas modalitas |
-| Generasi & penyuntingan aset UI / ilustrasi / SVG berlapis | `gemini-nano-banana-3` / `gemini-nano-banana-2.1` | Tanpa `max_output_tokens`; fitur `8K`/`svg_layering` memerlukan `v1beta` |
-| Suara (TTS), Transkripsi, Musik, Video, & Simulasi Dunia Live | `gemini-3.8-flash-tts`, `gemini-3.5-transcribe`, `lyria-3.5`, `gemini-omni-1.2-flash`, `models/genie-4` | Gunakan sesuai kebutuhan aplikasi multimodal |
-
-> **Catatan Migrasi Ketat:** Jangan pernah memakai `gemini-1.5-*`, `gemini-2.0-*`, `gemini-2.5-*`, atau SDK `google-generativeai` / `@google/generative-ai`. Gunakan selalu `google-genai >= 3.8.0` (Python) atau `@google/genai >= 3.8.0` (JS/TS) dengan **Interactions API** (`client.interactions.create`).
+| Penalaran arsitektur mendalam, audit keamanan OWASP/SQL, pembuktian ilmiah | `gemini-4-carbon` | `v1` Interactions · 1M token, penalaran frontier terkuat |
+| Penyelesaian *coding* & tugas *end-to-end* cepat tingkat frontier | `gemini-4-neon` | `v1` Interactions · 1M token, kecepatan tinggi |
+| **Default harian** chat, *coding*, ekstraksi, & alur kerja agen hemat token | **`gemini-helium`** | `v1` Interactions · 1M token (utamakan dibanding `gemini-4-hydrogen` untuk beban kerja baru) |
+| Pemrosesan batch volume tinggi & latensi sangat rendah | `gemini-3.5-flash-lite` | `v1` Interactions · 1M token, *high-throughput* |
+| Keputusan terkalibrasi (`yes/no` `noul` `[0,1]`, pilihan, skor rubrik) | **`gemini-decision-2`** | `v1beta` Decisions API (`decisions.create`), 262k input / 0 output token |
+| Percakapan suara & video *real-time* (WebRTC browser / WebSocket server) | **`gemini-live-1`** / **`gemini-live-duplex-1`** | `v1beta` Live Interactions (`store=False`, ephemeral `auth_tokens`); SDK `>= 3.11.0` untuk tipe penuh |
+| Terjemahan suara langsung (70+ bahasa) & STT *streaming* | `gemini-4-live-translate` / `gemini-transcribe-live-1` | `v1beta` `BidiGenerateContent` (WebSocket) |
+| Transkripsi rekaman wawancara/kuliah/rapat panjang (hingga 8 jam, 93 bahasa) | **`gemini-transcribe-1`** | `v1beta` · mendukung *custom vocabulary* (1.000 istilah), *word timestamps*, & *diarization* (≤8 pembicara) |
+| Riset literatur mendalam & pemetaan *research gap* (Mode TA) | `deep-research-preview-04-2026` / `deep-research-max-preview-04-2026` | `v1beta` Managed Agents (`background=True`) |
+| Embedding & RAG multimodal (teks, PDF jurnal, gambar, audio, video) | `gemini-embedding-2` | `v1` `models.embed_content` |
+| Generasi & penyuntingan aset UI, ilustrasi, upscale, & SVG berlapis | `gemini-nano-banana-3` / `gemini-nano-banana-2.1` | Tanpa `max_output_tokens`; fitur `8K`/`svg_layering`/PNG transparan memakai `v1beta` |
+| Suara TTS ekspresif, Musik 48 kHz multi-turn, Video, & Dunia Interaktif | `gemini-3.8-flash-tts`, **`lyria-4`**, `gemini-omni-1.2-flash`, `models/genie-4` | `lyria-4` & `genie-4` wajib `v1beta` (`lyria-realtime-exp` telah dihentikan 15 Des 2026) |
 
 ---
 
-## 2. Pola Integrasi AI pada Aplikasi PHP (Mode DEV)
+## 2. Standar SDK & Pola Integrasi pada Aplikasi PHP / Laravel (Mode DEV)
 
-Saat aplikasi web PHP/PWA (seperti perluasan cerdas pada **SIMON KPI**) membutuhkan fitur AI (misalnya ringkasan otomatis jurnal harian mahasiswa, deteksi anomali laporan, atau asisten bimbingan):
-1. **Penyimpanan Kunci:** Simpan `GEMINI_API_KEY` hanya di `.env` backend (tidak pernah diekspos ke JavaScript browser/PWA).
-2. **Panggilan Endpoint Stabil:** Panggil REST endpoint `POST https://generativelanguage.googleapis.com/v1/interactions` melalui service PHP (`curl` dengan timeout terukur) atau *microservice* Python/Node menggunakan SDK resmi `google-genai` / `@google/genai`.
-3. **Stateful Multi-Turn:** Simpan `interaction.id` di tabel database portabel dan kirimkan kembali sebagai `previous_interaction_id` untuk percakapan berkelanjutan tanpa mengirim ulang seluruh riwayat.
-4. **Audit & Fallback:** Catat penggunaan di tabel log idempoten dan sediakan fallback UI yang tetap berfungsi normal apabila koneksi API eksternal sedang offline.
+- **SDK Resmi:** Python `google-genai >= 3.8.0` (`>= 3.11.0` disarankan) · TypeScript/JS `@google/genai >= 3.8.0` (`>= 3.11.0` disarankan).
+- **Integrasi Backend PHP Native / Laravel:**
+  1. Simpan `GEMINI_API_KEY` eksklusif di `.env` server (dilarang pernah dikirim ke frontend/bundle Vite/PWA).
+  2. Untuk teks/asisten/keputusan: panggil `POST /v1/interactions` (`gemini-helium` / `gemini-4-neon`) atau `POST /v1beta/decisions` (`gemini-decision-2`) dari service PHP/Laravel Http Client dengan *timeout* terukur dan pencatatan audit.
+  3. Untuk fitur suara/kamera *real-time* di browser (`gemini-live-1`): backend PHP/Node membuat sesi Live Interaction (`store=False`, `v1beta`) lalu menerbitkan **ephemeral `auth_token` terbatas-interaksi** agar browser terhubung langsung via **WebRTC** tanpa membocorkan `GEMINI_API_KEY`.
 
 ---
 
 ## 3. Orkestrasi Lingkungan Kerja Google Antigravity 2.0
 
-| Fitur Antigravity 2.0 | Penerapan Standar di MIRA v3.0 |
+| Komponen Antigravity 2.0 | Standar Pemanfaatan pada MIRA v4.0 |
 | :--- | :--- |
-| **Workspace Rules (`.agents/rules/mira.md`)** | `trigger: always_on` — menegakkan identitas, guardrail keamanan, dan format output MIRA v3.0 secara otomatis di setiap sesi. |
-| **Workspace Skills (`.agents/skills/*/SKILL.md`)** | *Progressive disclosure* — menyimpan pola arsitektur teknis mendalam (seperti cetak biru PHP+PWA+Motion dari SIMON KPI) agar dimuat hanya saat relevan dan menghemat *context window*. |
-| **Subagents (`research`, `browser`, `image-generator`)** | Isolasi riset besar ke `research`; uji & verifikasi antarmuka aplikasi live dengan `browser` (model `flash` + verifikasi `BROWSER_HOST_FACTS`). |
-| **Dynamic Workflows (`run_workflow`)** | Orkestrasi kode Python (`parallel`, `pipeline`) saat mengaudit banyak modul, menguji sekumpulan kasus uji `TC-*`, atau menganalisis puluhan artikel jurnal sekaligus di Mode TA. |
-| **MCP Servers & Generative UI** | Gunakan `gemini-api-docs` MCP untuk memastikan akurasi parameter SDK terbaru, serta widget HTML interaktif saat mempresentasikan diagram/data kompleks. |
-| **Slash Commands Produktivitas** | `/plan`, `/grill-me` (desain), `/boost` (verifikasi ketat), `/teamwork` (tim agen), `/goal` (tugas panjang), `/schedule` (otomasi cron), `/learn` (persistensi koreksi), `/compact` (optimasi konteks). |
+| **Workspace Rules (`.agents/rules/mira.md`)** | `trigger: always_on` — memuat aturan inti, format respons, dan guardrail keamanan MIRA v4.0 di setiap percakapan. |
+| **Progressive Skills (`.agents/skills/*/SKILL.md`)** | Memuat cetak biru teknis *Dual-Track PHP* (Native Modular & Laravel+Vite), OWASP hardening, serta pola PWA/UI secara hemat konteks. |
+| **UI Interaction Spec (`spec/ui-interactions.md`)** | Acuan 10 pola interaksi adaptif *anti-slop* ramah GPU setiap kali membangun atau merombak antarmuka frontend. |
+| **Subagents & Dynamic Workflows** | `research` (audit read-only), `browser` (`flash` + verifikasi `BROWSER_HOST_FACTS`), `image-generator`, dan `run_workflow` (orkestrasi paralel Python). |
+| **Automations, MCP Apps, & Generative UI** | `/schedule` & skill `automation` untuk tugas terjadwal, `gemini-api-docs` MCP untuk validasi parameter API terkini, serta widget visual interaktif di chat/artifact. |

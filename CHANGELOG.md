@@ -2,43 +2,40 @@
 
 Semua perubahan penting pada kerangka kerja **MIRA** dicatat pada berkas ini.
 
-## [v3.1] - 2026-12-22
+## [v4.0] - 2026-12-26
 ### Ditambahkan
-- `spec/ui-interactions.md`: Spesifikasi standar 10 pola interaksi UI/UX adaptif MIRA (*sticky header*, *dropdown menu* aksesibel, *smooth scrolling*, *back to top*, *hover feedback*, *scroll reveal*, serta efek ekspresif desktop *magnetic button*, *spotlight card*, *tilt card*, dan *custom cursor*) dengan prinsip *anti-slop*, ramah GPU (`transform`, `opacity`), kontras WCAG AA, dan kepatuhan `prefers-reduced-motion: reduce`.
+- **Dukungan Dual-Track PHP pada Mode DEV (`workflow.md` & `mira-webapp-blueprint`):** Membakukan *Track A* (Zero-Dependency Modular PHP 8.2+ dari proyek produksi `SIMON KPI` & `e_santri`) serta *Track B* (Laravel 11/12 + Vite + PHPUnit + Capacitor dari `Sistem_PoleiCard`).
+- **Standar Pengerasan Keamanan OWASP & Produksi CloudPanel (`guardrails.md`, `TC-08`):** Header `Content-Security-Policy`, `HSTS`, `X-Frame-Options`, `X-Content-Type-Options: nosniff`, *rate limiting* login (`429`), sanitasi `AppException`/PII & pembersihan kredensial demo di produksi, modal konfirmasi kustom untuk aksi destruktif, serta CLI migrasi produksi aman (`--init-prod`).
+- **Pembaruan Katalog Model AI Desember 2026 (`ai-antigravity-stack.md`):** Menetapkan **`gemini-helium`** sebagai default cepat hemat token, **`gemini-decision-2`** untuk Decisions API (`noul` `[0,1]`), **`gemini-live-1`** & **`gemini-live-duplex-1`** pada Live Interactions API (`v1beta`, WebRTC ephemeral `auth_tokens`, SDK `>= 3.11.0`), **`gemini-transcribe-1`** (STT hingga 8 jam + diarization), serta **`lyria-4`** (menggantikan `lyria-realtime-exp` yang dihentikan 15 Des 2026).
+- `evals/results-v4.md`: Evaluasi lintas 4 generasi (`v1.0` `3.14` → `v2.0` `4.24` → `v3.0` `4.75` → `v4.0` `5.00`) pada `TC-01` s.d. `TC-08`.
 
 ### Diubah
-- `spec/prompt-mira.md`: Menambahkan rujukan eksplisit ke `spec/ui-interactions.md` untuk tugas pembuatan UI/frontend.
-- `README.md`: Menambahkan `spec/ui-interactions.md` pada diagram struktur repositori dan daftar tautan cepat spesifikasi.
+- `.agents/rules/mira.md`, `.agents/skills/mira-webapp-blueprint/SKILL.md`, `spec/workflow.md`, `spec/guardrails.md`, `spec/prompt-mira.md`, `evals/rubric.md`, `schemas/mira-output-contract.schema.json`, & `README.md`: Diselaraskan penuh ke **MIRA v4.0** termasuk integrasi langsung `spec/ui-interactions.md`.
+
+## [v3.1] - 2026-12-22
+### Ditambahkan
+- `spec/ui-interactions.md`: Spesifikasi standar 10 pola interaksi UI/UX adaptif MIRA berprinsip *anti-slop*, ramah GPU (`transform`, `opacity`), kontras WCAG AA, dan kepatuhan `prefers-reduced-motion: reduce`.
+
+### Diubah
+- `spec/prompt-mira.md` & `README.md`: Menambahkan rujukan ke `spec/ui-interactions.md`.
 
 ## [v3.0] - 2026-12-16
 ### Ditambahkan
-- `spec/ai-antigravity-stack.md`: Referensi resmi pemilihan model **Gemini 4** (`gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`), model spesialis (`gemini-decision-1`, `deep-research-*`, `gemini-embedding-2`, `gemini-nano-banana-3`, `gemini-omni-1.2-flash`, `models/genie-4`), penggunaan **Interactions API (`v1`)** dengan SDK `>= 3.8.0`, serta orkestrasi penuh **Google Antigravity 2.0**.
-- `.agents/skills/mira-webapp-blueprint/SKILL.md`: *Progressive disclosure skill* hasil distilasi proyek uji coba pertama (**SIMON KPI**) yang memuat arsitektur PHP 8.3 modular, 3-driver DB (MySQL/PostgreSQL + SQLite auto-seed), RBAC anti-IDOR (`academic_supervisor_id`), cron idempoten, PWA *offline queue*, dan koreografi UI Bento/Motion ramah GPU.
-- `.agents/rules/mira.md`: Aturan workspace otomatis generasi baru (`v3.0`, menggantikan `mira-v2.md`).
-- `evals/results-v3.md`: Evaluasi lintas generasi `v1.0` (`3.31`) → `v2.0` (`4.40`) → `v3.0` (`4.97`) pada 7 kasus uji standar (`TC-01` s.d. `TC-07`).
+- `spec/ai-antigravity-stack.md`, `.agents/skills/mira-webapp-blueprint/SKILL.md`, `.agents/rules/mira.md`, dan `evals/results-v3.md`.
 
 ### Diubah
-- `spec/workflow.md`, `spec/guardrails.md`, & `spec/prompt-mira.md`: Diperbarui ke **v3.0** dengan siklus verifikasi berlapis (`php -l`, `node --check`, HTTP `200`, `BROWSER_HOST_FACTS`), guardrail UI GPU & `prefers-reduced-motion`, serta larangan penggunaan SDK/model Gemini usang.
-- `evals/rubric.md` & `schemas/mira-output-contract.schema.json`: Diperluas mencakup `TC-06` (UI/UX Bento & Gerak GPU), `TC-07` (Stack Gemini 4 & Antigravity 2.0), serta metadata kepatuhan AI dan UI.
-- `README.md`: Diperbarui ke dokumentasi lengkap MIRA v3.0.
+- `spec/workflow.md`, `spec/guardrails.md`, `spec/prompt-mira.md`, `evals/rubric.md`, `schemas/mira-output-contract.schema.json`, & `README.md` diperbarui ke v3.0.
 
 ### Dihapus
-- `.agents/rules/mira-v2.md` digantikan oleh `.agents/rules/mira.md` agar penamaan aturan permanen tidak terikat nomor versi lama.
+- `.agents/rules/mira-v2.md` diarsipkan dan digantikan oleh `.agents/rules/mira.md`.
 
 ## [v2.0] - 2026-12-14
 ### Ditambahkan
-- Struktur repositori modular v2.0 dengan direktori `spec/`, `evals/`, dan `schemas/`.
-- `spec/workflow.md`, `spec/guardrails.md`, `spec/prompt-mira.md`, `evals/rubric.md`, `evals/results-v2.md`.
-- `schemas/mira-output-contract.schema.json` & `schemas/portable-sql-guidelines.md`.
-- `.agents/rules/mira-v2.md`: Aturan workspace permanen (`trigger: always_on`).
-
-### Diubah
-- `README.md`: Diperbarui memuat struktur folder v2.0 dan tautan dokumen inti.
+- Struktur repositori modular v2.0 (`spec/`, `evals/`, `schemas/`), `schemas/portable-sql-guidelines.md`, dan `.agents/rules/mira-v2.md`.
 
 ### Dihapus
 - `prompt-mira-v1.md` dihapus dari root repositori (riwayat tetap tersimpan aman pada tag `v1.0`).
 
 ## [v1.0] - 2026-12-10
 ### Ditambahkan
-- Versi awal MIRA berbasis prompt tunggal (`prompt-mira-v1.md`) dan dokumentasi inti (`README.md`).
-- Implementasi proyek percontohan `sistem_monitoring_KPI/` (SIMON KPI berbasis PHP 8.3 + PWA + migrasi portabel MySQL/PostgreSQL).
+- Versi awal MIRA berbasis prompt tunggal (`prompt-mira-v1.md`) dan implementasi referensi `sistem_monitoring_KPI/`.

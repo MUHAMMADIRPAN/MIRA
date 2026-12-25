@@ -1,58 +1,57 @@
 ---
 name: mira-webapp-blueprint
-description: Cetak biru teknis Mode DEV MIRA v3.0 hasil distilasi proyek uji coba pertama (SIMON KPI). Aktifkan skill ini saat merancang, membangun, atau merombak aplikasi web PHP + PWA + Mobile Ready (Capacitor) dengan basis data portabel MySQL/PostgreSQL/SQLite, RBAC anti-IDOR, notifikasi idempoten, dan UI Bento/Motion GPU modern.
+description: Cetak biru teknis Mode DEV MIRA v4.0 hasil distilasi multi-proyek nyata (SIMON KPI produksi CloudPanel, Sistem PoleiCard Laravel+Vite, dan e-Santri). Aktifkan skill ini saat merancang, membangun, mengamankan (OWASP), atau mendeploy aplikasi web PHP (Modular Native maupun Laravel) + PWA + Mobile Ready (Capacitor) dengan basis data portabel MySQL/PostgreSQL/SQLite dan UI Bento/Anti-Slop modern.
 ---
 
-# MIRA WebApp & PWA Blueprint (Acuan Empiris SIMON KPI)
+# MIRA WebApp, PWA, & Production Hardening Blueprint (v4.0)
 
-Gunakan cetak biru teruji dari `sistem_monitoring_KPI/` ini ketika mengerjakan proyek **Mode DEV** di bawah kerangka **MIRA v3.0**.
+Gunakan cetak biru teruji ini ketika mengerjakan proyek **Mode DEV** di bawah kerangka **MIRA v4.0**.
 
-## 1. Struktur Direktori Standar
+## 1. Pilihan Jalur Arsitektur PHP (*Dual-Track*)
+
+### Track A — Zero-Dependency Modular PHP 8.2+ *(Acuan: `sistem_monitoring_KPI/`, `e_santri/`)*
+Cocok untuk aplikasi institusional cepat, konsumsi RAM rendah, dan deployment instan di CloudPanel/VPS/Shared Hosting:
 ```text
 nama_proyek/
-├── .env.example                # Konfigurasi DB_DRIVER (sqlite|mysql|pgsql), WA/AI keys
-├── capacitor.config.json       # Konfigurasi pembungkus mobile Android/iOS (webDir: public)
-├── config/app.php              # Loader .env ringan tanpa dependensi eksternal
+├── .env.example & .gitignore   # Abaikan .env, *.sqlite, storage/logs/*, storage/uploads/*, *.zip
+├── capacitor.config.json       # Konfigurasi wrapper Android/iOS (webDir: public)
+├── config/app.php              # Loader .env + deteksi APP_ENV (local|production)
 ├── app/
 │   ├── Core/
-│   │   ├── Database.php        # Singleton PDO 3-driver + auto-migrate/seed untuk SQLite demo
-│   │   └── Security.php        # Session HttpOnly/SameSite=Lax, CSRF token, XSS escape, Role guard
-│   └── Services/               # Logika bisnis, ownership RBAC check, adapter WA/Gemini AI
+│   │   ├── AppException.php    # Exception aman (sanitasi pesan publik vs log internal)
+│   │   ├── Database.php        # PDO 3-driver + guard ensureSecurityTables sebelum query tabel audit
+│   │   └── Security.php        # Session HttpOnly/SameSite/Timeout, CSP/HSTS/nosniff, Rate Limit 429, CSRF, RBAC
+│   └── Services/               # Logika bisnis, ownership anti-IDOR check, adapter WA/Gemini AI
 ├── database/
+│   ├── migrate.php             # CLI runner produksi: php database/migrate.php --init-prod
 │   ├── migrations/             # 001_schema_mysql.sql, 001_schema_pgsql.sql, 001_schema_sqlite.sql
 │   └── seeds/Seeder.php        # Seeder PDO portabel lintas-DBMS
 ├── cron/                       # Skrip CLI penjadwalan dengan idempotency_key
-├── storage/                    # database/*.sqlite & uploads/ (wajib masuk .gitignore)
-└── public/
-    ├── index.php               # Entry point App Shell
-    ├── manifest.json           # Manifest PWA standalone
-    ├── sw.js                   # Service Worker (App Shell Cache-First, GET API Network-First)
-    ├── api/index.php           # JSON API terproteksi sesi + header X-CSRF-Token
-    └── assets/
-        ├── app.css             # Design tokens (:root + dark mode, WCAG AA, tabular-nums)
-        ├── motion.css          # Bento Grid 12-kolom, glass topbar, slider, marquee, reduced-motion
-        ├── motion.js           # rAF parallax, IntersectionObserver unobserve, GPU sliding tabs
-        └── app.js              # State UI, offline localStorage/IndexedDB queue + auto-sync
+├── storage/                    # Dilindungi .htaccess / blokir Nginx (database/, logs/, uploads/)
+└── public/                     # Web root: index.php, manifest.json, sw.js, api/index.php, assets/
 ```
 
-## 2. Pola Kunci yang Wajib Dipertahankan
-1. **3-Driver Portable SQL:**
-   - Produksi menggunakan **MySQL 8+** & **PostgreSQL 14+** (`VARCHAR + CHECK`, `TIMESTAMP`, `COALESCE`).
-   - Pengembangan/demo lokal menggunakan **SQLite** yang otomatis mengeksekusi DDL + `Seeder::run($pdo)` saat berkas database belum ada.
-2. **Ownership-Scoped RBAC (Anti-IDOR):**
-   - Bedakan izin *melihat dalam cakupan unit/prodi* vs *mengubah/memverifikasi entitas yang ditugaskan* (contoh: `academic_supervisor_id === $lecturerId`). Kembalikan HTTP `403` di backend bila tidak cocok.
-3. **Idempotent Notifications & Cron:**
-   - Simpan `idempotency_key` `UNIQUE` (mis. `late_{placementId}_{Y-m-d}`) di tabel `notification_logs` sebelum memanggil gateway eksternal agar cron aman dijalankan berulang kali.
-4. **Offline-Resilient PWA:**
-   - Saat `!navigator.onLine`, simpan draft form penting ke antrean `localStorage`/`IndexedDB` dan sinkronkan otomatis pada event `window.addEventListener('online', ...)`.
-5. **Koreografi UI Ramah GPU:**
-   - Indikator tab meluncur wajib memakai `transform: translate3d(Xpx, 0, 0) scaleX(W/100)` (tanpa menganimasikan `width`/`left`).
-   - Tambahkan class `.js-motion-ready` lewat JS sehingga tanpa JS seluruh elemen `[data-reveal]` tetap terlihat `opacity: 1`.
-   - Bungkus animasi dengan `@media (prefers-reduced-motion: reduce)` dan pastikan `html, body { overflow-x: clip; }`.
+### Track B — Laravel 11/12 + Vite + Capacitor *(Acuan: `Sistem_PoleiCard/`)*
+Cocok untuk ekosistem berskala besar dengan autentikasi berlapis, antrean pekerja, bundling Vite, dan pengujian PHPUnit/Pest:
+- Gunakan migrasi Laravel yang tetap portabel di MySQL 8+, PostgreSQL 14+, dan SQLite in-memory/demo (hindari raw SQL spesifik satu DBMS).
+- Gunakan Policy/Gate Laravel untuk penegakan kepemilikan entitas (anti-IDOR), FormRequest untuk validasi ketat, RateLimiter untuk login/API, serta middleware header keamanan OWASP.
+- Arahkan `capacitor.config.json` sesuai target build atau mode hybrid PWA + API Bearer/Sanctum.
 
-## 3. Daftar Periksa Verifikasi Sebelum Selesai
-- [ ] `php -l` lulus pada seluruh berkas `.php`.
-- [ ] `node --check` lulus pada `app.js`, `motion.js`, dan `sw.js`.
-- [ ] Cron dijalankan 2x berturut-turut: eksekusi ke-2 menghasilkan `0` pengiriman duplikat.
-- [ ] Uji HTTP `200` pada `/`, `/manifest.json`, `/sw.js`, aset CSS/JS, dan `/api/index.php?action=session`.
-- [ ] Uji visual lewat subagen `browser` (terverifikasi `BROWSER_HOST_FACTS`, tanpa console error).
+## 2. Standar Pengerasan Keamanan OWASP & Produksi
+1. **Security Headers Wajib:** `Content-Security-Policy` ketat, `X-Frame-Options: DENY` (atau `SAMEORIGIN`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, dan `Strict-Transport-Security` saat HTTPS aktif.
+2. **Anti-Brute-Force & Session Hardening:** Batasi percobaan login gagal berulang (`HTTP 429 Too Many Requests`), regenerasi session ID saat login, terapkan *idle timeout*, dan sembunyikan tombol/kredensial akun demo saat `APP_ENV=production`.
+3. **Ownership-Scoped RBAC (Anti-IDOR):** Selalu periksa kecocokan ID relasi pemilik di backend (`403 Forbidden`), bukan hanya mengecek nama peran (`role`).
+4. **Sanitasi Error & Modal Konfirmasi:** Tangkap error tak terduga dan catat ke `storage/logs/` tanpa pernah menampilkan *stack trace* atau SQL ke klien. Gunakan komponen modal konfirmasi aksesibel (bukan `window.confirm()`) untuk aksi hapus akun/data.
+5. **Idempotent Jobs:** Setiap pengiriman WhatsApp/email/cron wajib mencatat `idempotency_key` unik.
+
+## 3. Standar PWA & Interaksi UI Anti-Slop (`spec/ui-interactions.md`)
+- **PWA Offline Resilience:** `sw.js` menerapkan *Cache-First* pada aset statis App Shell, *Network-First* pada `GET /api/`, tidak pernah meng-cache `POST`, dan menyediakan antrean draft offline auto-sync saat event `online`.
+- **UI & Koreografi Gerak:** Gunakan design tokens `:root` + dark mode WCAG AA, `tabular-nums`, **Asymmetric Bento Grid**, serta pilih secara adaptif dari 10 pola `spec/ui-interactions.md` (sticky header glass + `scroll-margin-top`, dropdown keyboard-accessible `aria-expanded`, smooth scroll, back-to-top `>400px`, hover `150–250ms` di `@media (hover: hover)`, scroll reveal `unobserve` sekali tampil, dan efek ekspresif hanya di `pointer: fine`).
+- **Kepatuhan GPU & A11y:** Hanya animasikan `transform` & `opacity`, pasang `html, body { overflow-x: clip; }`, dan netralkan gerak di `@media (prefers-reduced-motion: reduce)`.
+
+## 4. Daftar Periksa Verifikasi Sebelum Rilis
+- [ ] `php -l` pada seluruh berkas PHP (dan `php artisan test` / `phpunit` bila memakai Track B).
+- [ ] `node --check` pada berkas JS/SW (dan `npm run build` bila memakai Vite).
+- [ ] Uji migrasi awal bersih (`--init-prod` / fresh SQLite) tanpa error urutan tabel.
+- [ ] Uji HTTP `200`, header keamanan OWASP, blokir `403`/`419`/`429`, dan idempotensi cron (eksekusi ke-2 = `0` duplikat).
+- [ ] Uji visual di browser (`BROWSER_HOST_FACTS`, tanpa console error & tanpa scrollbar horizontal di 360px–1280px+).

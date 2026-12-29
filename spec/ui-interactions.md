@@ -1,8 +1,9 @@
-# MIRA v3.0 — Spesifikasi Standar Interaksi UI/UX (`spec/ui-interactions.md`)
+# MIRA v5.0 — Spesifikasi Standar Interaksi UI/UX (`spec/ui-interactions.md`)
 
 **Model Kerja:** MIRA (Muhammad Irpan Rapid Architecture)  
-**Versi:** v3.0 *(Pembaruan Spesifikasi UI: 22 Desember 2026)*  
-**Status Standar:** Opsional / Adaptif sesuai Konteks Halaman  
+**Versi:** v5.0 *(Pembaruan Spesifikasi Interaksi: 30 Desember 2026)*  
+**Status Standar:** Pola Aksesibilitas Dasar Wajib · Pola Gerak & Ekspresif Adaptif  
+**Acuan Terkait:** [spec/color-tokens.md](color-tokens.md) · [spec/ui-components.md](ui-components.md)  
 **Prinsip Utama:** *Anti-Slop*, Ringan (Zero-Bloat), Ramah GPU, & Aksesibel (WCAG AA)
 
 ---
@@ -17,7 +18,7 @@ Interaksi UI/UX di bawah kerangka **MIRA** dirancang untuk memperjelas hierarki,
 
 ---
 
-## 2. Katalog 10 Pola Interaksi Standar MIRA
+## 2. Katalog Pola Interaksi Standar MIRA (Pola 1–12 + Opsi Transisi Modern)
 
 ### A. Navigasi & Struktur (Pola 1–4)
 
@@ -35,9 +36,9 @@ Interaksi UI/UX di bawah kerangka **MIRA** dirancang untuk memperjelas hierarki,
 - **Perilaku:** Aktif khusus untuk navigasi tautan anchor dalam halaman (`html { scroll-behavior: smooth; }`) sehingga perpindahan antar-seksi terasa terarah.
 - **Kepatuhan Gerak:** Wajib dinetralkan otomatis menjadi `scroll-behavior: auto` di dalam blok `@media (prefers-reduced-motion: reduce)`.
 
-#### 4) Back to Top Button
-- **Perilaku:** Tombol ringkas yang muncul otomatis (`opacity` + `translate3d`) hanya setelah pengguna melakukan scroll melewati **`~400px`**, dan tersembunyi (`pointer-events: none`) saat berada di bagian atas halaman.
-- **Posisi Aman:** Ditempatkan di pojok kanan bawah dengan memperhitungkan `env(safe-area-inset-bottom)` serta jarak aman di atas *mobile bottom navigation* atau komponen toast agar tidak menutupi tombol aksi utama, dilengkapi `aria-label="Kembali ke atas"`.
+#### 4) Smart Back to Top Button
+- **Perilaku:** Tombol ringkas yang muncul otomatis (`opacity` + `translate3d`) setelah progres gulir halaman melewati **`> 30%`** dari total tinggi scroll dokumen (`scrollY / (documentHeight - viewportHeight) > 0.30`, dengan fallback aman `~400px` apabila dokumen pendek namun melebihi satu layar), dan tersembunyi (`pointer-events: none`) saat berada di area atas halaman.
+- **Posisi Aman:** Ditempatkan di pojok kanan bawah dengan memperhitungkan `env(safe-area-inset-bottom)` serta jarak aman di atas *mobile bottom navigation* atau komponen `Toast Notification` agar tidak menutupi tombol aksi utama, dilengkapi `aria-label="Kembali ke atas"`.
 
 ---
 
@@ -80,6 +81,22 @@ Interaksi UI/UX di bawah kerangka **MIRA** dirancang untuk memperjelas hierarki,
 
 ---
 
+### D. Aksesibilitas Fokus, Seleksi Teks, & Transisi Opsional (`v5.0`)
+
+#### 11) Focus-Visible Ring *(Wajib — Aksesibilitas Keyboard WCAG AA)*
+- **Perilaku:** Setiap elemen interaktif (`<a>`, `<button>`, `<input>`, `<select>`, `<textarea>`, `[tabindex="0"]`) **wajib** menampilkan cincin fokus yang tegas saat dinavigasi memakai tombol `Tab` keyboard melalui selector `:focus-visible` (tanpa memunculkan outline mengganggu pada klik mouse biasa).
+- **Standar Visual:** Gunakan `outline: 2px solid var(--aksen); outline-offset: 2px;` (atau `3px` pada elemen berlatar padat) dengan rasio kontras minimal **WCAG AA** terhadap warna `LATAR` maupun `PERMUKAAN`. Dilarang keras menulis `outline: none` tanpa pengganti `:focus-visible` yang setara.
+
+#### 12) Custom Text Selection *(Standar Identitas Warna)*
+- **Perilaku:** Sorotan blok seleksi teks (`::selection`) diselaraskan dengan token warna `AKSEN` dari [spec/color-tokens.md](color-tokens.md) agar tampilan terasa utuh dan kontras teks yang disorot tetap tajam terbaca.
+- **Standar Visual:** Gunakan latar `var(--aksen)` (atau `color-mix(in srgb, var(--aksen) 35%, transparent)`) dengan warna teks kontras (`var(--latar)` atau `var(--teks)` tergantung kecerahan preset).
+
+#### Opsional — `View Transitions API` & `Spring Easing`
+- **`View Transitions API` (*Opsional*):** Boleh digunakan secara progresif (`if (document.startViewTransition)`) untuk memperhalus perpindahan tab/halaman SPA tanpa menambah library eksternal. Wajib langsung mengeksekusi pembaruan DOM tanpa animasi transisi ketika `prefers-reduced-motion: reduce` aktif atau browser belum mendukung.
+- **`Spring Easing` (*Opsional*):** Kurva pegas ringan (`cubic-bezier(0.34, 1.56, 0.64, 1)` atau fungsi `linear(...)` modern) hanya boleh dipakai secara hemat pada umpan balik mikro kecil (seperti munculnya badge, ikon aktif, atau pill indikator tab), tidak untuk pergeseran kontainer besar, dan **otomatis dinonaktifkan** pada `@media (prefers-reduced-motion: reduce)`.
+
+---
+
 ## 3. Aturan Wajib Kepatuhan Performa & Aksesibilitas
 
 1. **Wajib Menghormati `prefers-reduced-motion: reduce`:**
@@ -100,7 +117,20 @@ Interaksi UI/UX di bawah kerangka **MIRA** dirancang untuk memperjelas hierarki,
 html { scroll-behavior: smooth; overflow-x: clip; }
 [id] { scroll-margin-top: 84px; }
 
-/* Back to top */
+/* Pola 11: Focus-Visible Ring wajib untuk navigasi keyboard Tab */
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--aksen, #8FB4E3);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Pola 12: Custom Text Selection memakai token AKSEN */
+::selection {
+  background-color: var(--aksen, #8FB4E3);
+  color: var(--latar, #0C1B33);
+}
+
+/* Pola 4: Smart Back to top (aktif saat scroll > 30% atau fallback ~400px) */
 .back-to-top {
   position: fixed;
   right: 20px;
@@ -123,6 +153,11 @@ html { scroll-behavior: smooth; overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
